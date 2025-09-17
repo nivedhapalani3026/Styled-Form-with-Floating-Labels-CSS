@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Styled Form with Floating Labels</title>
+  <meta name="description" content="Responsive form with floating labels, animations, and validation feedback." />
+  <style>
+    /* -----------------------
+       Theme & base variables
+       ----------------------- */
+    :root{
+      --bg: #a7eaf3;            /* page background */
+      --card: #141516;          /* form background */
+      --muted: #090909;        
+      --accent: #3d68f5;       /* primary accent */
+      --accent-600: #3d68f5;
+      --danger: #ff6b6b;
+      --glass: rgba(255,255,255,0.04);
+      --radius: 12px;
+      --shadow: 0 10px 30px rgba(2,6,23,0.6);
+      --transition: 220ms cubic-bezier(.2,.9,.3,1);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+
+    /* Reset / base */
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: linear-gradient(180deg,var(--bg) 0%, #d97df2 100%);
+      color: #0d0d0d;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:40px;
+    }
+
+    /* Form card */
+    .card{
+      width:100%;
+      max-width:460px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.015));
+      border-radius:var(--radius);
+      padding:28px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(6px);
+    }
+
+    .card h1{
+      margin:0 0 10px 0;
+      font-size:20px;
+      letter-spacing:-0.2px;
+    }
+    .card p.lead{
+      margin:0 0 20px 0;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    /* Form layout */
+    form{display:grid; gap:16px}
+
+    /* Floating label field wrapper */
+    .field{
+      position:relative;
+      padding-top:12px; /* give space for floating label */
+    }
+
+    input[type="text"], input[type="email"], input[type="password"]{
+      width:100%;
+      appearance:none;
+      -webkit-appearance:none;
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border: 1px solid rgba(255,255,255,0.06);
+      padding:18px 14px 14px 14px;
+      border-radius:10px;
+      color:inherit;
+      font-size:15px;
+      outline:none;
+      transition: box-shadow var(--transition), border-color var(--transition), transform 120ms ease;
+    }
+
+    /* label inside the input */
+    .field label{
+      position:absolute;
+      left:14px;
+      top:20px;
+      pointer-events:none;
+      font-size:14px;
+      color:var(--muted);
+      transform-origin:left top;
+      transition: transform var(--transition), top var(--transition), font-size var(--transition), color var(--transition), opacity var(--transition);
+      background: transparent;
+      padding: 0 6px;
+    }
+
+    /* Floating state: when input focused OR has value */
+    /* :placeholder-shown works for inputs that have a placeholder. We'll add placeholder=" " */
+    .field input:focus{
+      border-color:var(--accent-600);
+      box-shadow: 0 6px 20px rgba(52,211,153,0.08);
+    }
+
+    .field input:focus + label,
+    .field input:not(:placeholder-shown) + label{
+      transform: translateY(-12px) scale(0.85);
+      top:6px;
+      color:var(--accent);
+      opacity:1;
+    }
+
+    /* subtle hover lift */
+    .field input:hover{
+      transform: translateY(-1px);
+    }
+
+    /* helper / error text */
+    .helper{
+      margin-top:6px;
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .helper.error{
+      color:var(--danger);
+    }
+
+    /* invalid / error state */
+    .field.error input{
+      border-color: var(--danger);
+      box-shadow: 0 6px 18px rgba(255,107,107,0.06);
+    }
+    .field.error label{
+      color:var(--danger);
+    }
+
+    /* success state (for demonstration) */
+    .field.success input{
+      border-color: var(--accent-600);
+      box-shadow: 0 6px 18px rgba(52,211,153,0.06);
+    }
+
+    /* Password strength bar */
+    .strength{
+      height:8px;
+      background: rgba(255,255,255,0.03);
+      border-radius:8px;
+      overflow:hidden;
+      margin-top:8px;
+    }
+    .strength > i{
+      display:block;
+      height:100%;
+      width:0%;
+      transition: width 300ms ease;
+      background: linear-gradient(90deg, rgba(255,0,0,0.85), rgba(255,153,0,0.85));
+    }
+
+    /* Buttons */
+    .actions{
+      display:flex;
+      gap:12px;
+      margin-top:4px;
+      align-items:center;
+    }
+    button.primary{
+      flex:1;
+      padding:12px 16px;
+      border-radius:10px;
+      border: none;
+      cursor:pointer;
+      font-weight:600;
+      background: linear-gradient(90deg,var(--accent) 0%, var(--accent-600) 100%);
+      color:#042018;
+      box-shadow: 0 10px 30px rgba(52,211,153,0.08);
+      transition: transform 140ms ease, box-shadow var(--transition);
+    }
+    button.primary:active{transform: translateY(1px)}
+
+    .muted-btn{
+      padding:10px 14px;
+      border-radius:10px;
+      border: 1px solid rgba(255,255,255,0.04);
+      background:transparent;
+      color:var(--muted);
+      cursor:pointer;
+    }
+
+    /* small screens */
+    @media (max-width:420px){
+      body{padding:20px}
+      .card{padding:18px}
+      .field label{font-size:13px}
+      input{padding:16px 12px 12px 12px}
+      .card h1{font-size:18px}
+    }
+
+    /* nice focus outline for keyboard users */
+    input:focus{box-shadow:0 8px 26px rgba(52,211,153,0.06)}
+
+    /* Accessibility: reduce motion */
+    @media (prefers-reduced-motion: reduce){
+      *{transition:none!important}
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="main">
+    <h1>Create your account</h1>
+
+    <form id="signup" novalidate>
+      <!-- Name field -->
+      <div class="field" id="field-name">
+        <input id="name" name="name" type="text" placeholder=" " autocomplete="name" required aria-required="true" />
+        <label for="name">Full name</label>
+        <div class="helper" id="help-name">Enter your first and last name.</div>
+      </div>
+
+      <!-- Email field -->
+      <div class="field" id="field-email">
+        <input id="email" name="email" type="email" placeholder=" " autocomplete="email" required />
+        <label for="email">Email address</label>
+        <div class="helper" id="help-email">We'll never share your email.</div>
+      </div>
+
+      <!-- Password field -->
+      <div class="field" id="field-password">
+        <input id="password" name="password" type="password" placeholder=" " autocomplete="new-password" required minlength="8" />
+        <label for="password">Password</label>
+        <div class="helper" id="help-password">Minimum 8 characters.</div>
+        <div class="strength" aria-hidden="true"><i id="strength-bar"></i></div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="primary">Create account</button>
+        <button type="button" class="muted-btn" id="resetBtn">Reset</button>
+      </div>
+    </form>
+
+  </main>
+
+  <script>
+    // Simple client-side validation and UI feedback
+    (function(){
+      const form = document.getElementById('signup');
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const passwordInput = document.getElementById('password');
+
+      const fields = {
+        name: document.getElementById('field-name'),
+        email: document.getElementById('field-email'),
+        password: document.getElementById('field-password')
+      };
+
+      const help = {
+        name: document.getElementById('help-name'),
+        email: document.getElementById('help-email'),
+        password: document.getElementById('help-password')
+      }
+
+      const strengthBar = document.getElementById('strength-bar');
+
+      // Utility: set error on a field
+      function setError(fieldKey, message){
+        fields[fieldKey].classList.add('error');
+        fields[fieldKey].classList.remove('success');
+        help[fieldKey].classList.add('error');
+        help[fieldKey].textContent = message;
+      }
+      function setSuccess(fieldKey, message=null){
+        fields[fieldKey].classList.remove('error');
+        fields[fieldKey].classList.add('success');
+        help[fieldKey].classList.remove('error');
+        if(message) help[fieldKey].textContent = message;
+      }
+
+      // Basic validators
+      function validateName(){
+        const v = nameInput.value.trim();
+        if(!v) { setError('name', 'Name is required'); return false }
+        if(v.length < 3) { setError('name','Please enter at least 3 characters'); return false }
+        setSuccess('name','Looking good');
+        return true;
+      }
+
+      function validateEmail(){
+        const v = emailInput.value.trim();
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if(!v){ setError('email','Email is required'); return false }
+        if(!re.test(v)){ setError('email','Please enter a valid email'); return false }
+        
+      }
+
+      function evaluatePassword(){
+        const v = passwordInput.value;
+        if(!v){ setError('password','Password is required'); updateStrength(0); return false }
+        let score = 0;
+        if(v.length >= 8) score += 1;
+        if(/[A-Z]/.test(v)) score += 1;
+        if(/[0-9]/.test(v)) score += 1;
+        if(/[^A-Za-z0-9]/.test(v)) score += 1;
+
+        // Update strength bar
+        updateStrength(score);
+
+        if(score < 2){ setError('password','Password is too weak'); return false }
+        setSuccess('password','Nice — strong password');
+        return true;
+      }
+
+      function updateStrength(score){
+        const pct = (score/4) * 100;
+        strengthBar.style.width = pct + '%';
+        if(score <= 1){ strengthBar.style.background = 'linear-gradient(90deg, rgba(255,0,0,0.85), rgba(255,90,90,0.85))'; }
+        else if(score === 2){ strengthBar.style.background = 'linear-gradient(90deg, rgba(255,153,0,0.85), rgba(255,200,50,0.85))'; }
+        else { strengthBar.style.background = 'linear-gradient(90deg, rgba(52,211,153,0.9), rgba(16,185,129,0.9))'; }
+      }
+
+      // Attach live listeners
+      nameInput.addEventListener('input', validateName);
+      emailInput.addEventListener('input', validateEmail);
+      passwordInput.addEventListener('input', evaluatePassword);
+
+      // On submit
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const ok = [validateName(), validateEmail(), evaluatePassword()].every(Boolean);
+        if(!ok){
+          // focus first error
+          const err = form.querySelector('.field.error input');
+          if(err) err.focus();
+          return;
+        }
+
+        // Successful submission demo — show a success state
+        alert('Form submitted successfully! (demo)');
+        form.reset();
+        // Reset visuals
+        Object.values(fields).forEach(f => f.classList.remove('success'));
+        Object.values(help).forEach(h => h.classList.remove('error'));
+        strengthBar.style.width = '0%';
+      });
+
+      // Reset button
+      document.getElementById('resetBtn').addEventListener('click', function(){
+        form.reset();
+        Object.values(fields).forEach(f => f.classList.remove('error','success'));
+        Object.values(help).forEach((h,key) => {
+          h.classList.remove('error');
+        });
+        strengthBar.style.width = '0%';
+      });
+
+      // Accessibility helper: ensure label floats when browser autofills (some browsers don't add :placeholder-shown)
+      window.addEventListener('pageshow', function(){
+        document.querySelectorAll('.field input').forEach(inp => {
+          if(inp.value) inp.dispatchEvent(new Event('input'));
+        });
+      });
+
+    })();
+  </script>
+</body>
+</html>
+
+
